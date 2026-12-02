@@ -15,115 +15,86 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * Controlador de autenticación y gestión de perfiles de usuario.
+ * Controlador REST de autenticación y gestión de perfiles.
  */
 @RestController
 @RequestMapping("/api")
 public class AuthController {
 
-    private final OracleService oracleService;
-    private final SessionManager sessionManager;
+    private final OracleService oracle;
+    private final SessionManager sessions;
 
-    public AuthController(OracleService oracleService, SessionManager sessionManager) {
-        this.oracleService = oracleService;
-        this.sessionManager = sessionManager;
+    public AuthController(OracleService oracle, SessionManager sessions) {
+        this.oracle = oracle;
+        this.sessions = sessions;
     }
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> body) {
         if (body == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Credenciales requeridas");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar email y clave");
         }
         String email = body.get("email");
-        String clave = firstNonNull(body.get("clave"), body.get("contrasena"), body.get("password"));
+        String clave = body.get("clave");
         if (email == null || email.isBlank() || clave == null || clave.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar email y clave");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar email y clave");
         }
 
-        Map<String, Object> oracleRes = oracleService.login(email.trim(), clave);
-        String estado = String.valueOf(oracleRes.get("estado"));
-        int intentos = ((Number) oracleRes.getOrDefault("intentos", 0)).intValue();
+        Map<String, Object> resultado = oracle.login(email.trim(), clave);
+        String estado = String.valueOf(resultado.get("estado"));
+        int intentos = ((Number) resultado.getOrDefault("intentos", 0)).intValue();
 
         if (!"OK".equals(estado)) {
-            String errorMsg = switch (estado) {
-                case "BLOQUEADA" -> "Cuenta bloqueada por exceder intentos fallidos";
-                case "CLAVE_INCORRECTA" -> "Clave incorrecta";
-                default -> "Usuario no existe";
+            String msg = switch (estado) {
+                case "NO_EXISTE" -> "La cuenta no existe";
+                case "BLOQUEADA" -> "Cuenta bloqueada por 3 intentos fallidos";
+                default -> "Clave incorrecta (intento " + intentos + " de 3)";
             };
-            Map<String, Object> errorBody = new LinkedHashMap<>();
-            errorBody.put("estado", estado);
-            errorBody.put("intentos", intentos);
-            errorBody.put("error", errorMsg);
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorBody);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", msg, "estado", estado));
         }
 
-        Long idUsuario = ((Number) oracleRes.get("id_usuario")).longValue();
-        String token = sessionManager.crearSesion(idUsuario, email);
+        Long id = ((Number) resultado.get("id")).longValue();
+        String emailNormalizado = email.trim().toLowerCase(Locale.ROOT);
+        String token = sessions.crearSesion(id, emailNormalizado);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("token", token);
-        response.put("id_usuario", idUsuario);
-        response.put("email", email.trim().toLowerCase());
-        response.put("admin", sessionManager.esAdmin(email));
-        response.put("estado", estado);
-        response.put("intentos", intentos);
+        response.put("email", emailNormalizado);
+        response.put("admin", sessions.esAdmin(emailNormalizado));
+        response.put("perfiles", oracle.listarPerfiles(id));
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/perfiles")
     public List<Map<String, Object>> listarPerfiles(
-            @RequestHeader(value = "Authorization", required = false) String authHeader
+            @RequestHeader(value = "Authorization", required = false) String auth
     ) {
-        UserSession session = sessionManager.validar(authHeader);
-        return oracleService.listarPerfiles(session.id());
+        UserSession user = sessions.validar(auth);
+        return oracle.listarPerfiles(user.id());
     }
 
     @PostMapping("/perfiles")
-    public ResponseEntity<Map<String, Object>> crearPerfil(
-            @RequestHeader(value = "Authorization", required = false) String authHeader,
+    public List<Map<String, Object>> crearPerfil(
+            @RequestHeader(value = "Authorization", required = false) String auth,
             @RequestBody Map<String, Object> body
     ) {
-        UserSession session = sessionManager.validar(authHeader);
+        UserSession user = sessions.validar(auth);
         if (body == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datos de perfil requeridos");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud es obligatorio");
         }
-
-        Object nombreObj = body.containsKey("nombre") ? body.get("nombre") : body.get("nombre_perfil");
+        Object nombreObj = body.get("nombre");
         String nombre = nombreObj != null ? nombreObj.toString().trim() : "";
         if (nombre.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre del perfil es obligatorio");
         }
 
-        Object infantilObj = body.containsKey("infantil") ? body.get("infantil") : body.get("es_infantil");
-        boolean infantil = parseBooleanFlag(infantilObj);
-
-        Map<String, Object> created = oracleService.crearPerfil(session.id(), nombre, infantil);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }
-
-    private static String firstNonNull(String... values) {
-        for (String value : values) {
-            if (value != null) {
-                return value;
-            }
-        }
-        return null;
-    }
-
-    private static boolean parseBooleanFlag(Object value) {
-        if (value instanceof Boolean b) {
-            return b;
-        }
-        if (value instanceof Number n) {
-            return n.intValue() == 1;
-        }
-        if (value != null) {
-            String str = value.toString().trim().toLowerCase();
-            return "true".equals(str) || "1".equals(str) || "s".equals(str);
-        }
-        return false;
+        Object infantilObj = body.get("infantil");
+        boolean infantil = infantilObj instanceof Boolean b && b;
+        return oracle.crearPerfil(user.id(), nombre, infantil);
     }
 }

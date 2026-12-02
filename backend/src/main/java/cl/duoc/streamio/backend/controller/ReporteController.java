@@ -14,59 +14,57 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Endpoints de KPIs globales y reportes analíticos desde Oracle y MongoDB.
+ * Controlador REST para indicadores KPI y reportes analíticos.
  */
 @RestController
 @RequestMapping("/api")
 public class ReporteController {
 
-    private final OracleService oracleService;
-    private final MongoService mongoService;
-    private final SessionManager sessionManager;
+    private final OracleService oracle;
+    private final MongoService mongo;
+    private final SessionManager sessions;
 
-    public ReporteController(
-            OracleService oracleService,
-            MongoService mongoService,
-            SessionManager sessionManager
-    ) {
-        this.oracleService = oracleService;
-        this.mongoService = mongoService;
-        this.sessionManager = sessionManager;
+    public ReporteController(OracleService oracle, MongoService mongo, SessionManager sessions) {
+        this.oracle = oracle;
+        this.mongo = mongo;
+        this.sessions = sessions;
     }
 
     @GetMapping("/kpis")
-    public Map<String, Object> obtenerKpis() {
-        Map<String, Object> kpis = new LinkedHashMap<>(oracleService.obtenerKpisOracle());
-        long disponibles = mongoService.contarDisponibles();
-        kpis.put("disponibles", disponibles);
-        kpis.put("contenidos_disponibles", disponibles);
+    public Map<String, Object> obtenerKpis(
+            @RequestHeader(value = "Authorization", required = false) String auth
+    ) {
+        sessions.validar(auth);
+        Map<String, Object> kpis = new LinkedHashMap<>(oracle.obtenerKpisOracle());
+        kpis.put("titulos", mongo.contarDisponibles());
         return kpis;
     }
 
     @GetMapping("/reportes/ranking")
-    public List<Map<String, Object>> obtenerRanking(@RequestParam(defaultValue = "5") int top) {
-        return oracleService.obtenerRanking(top);
+    public List<Map<String, Object>> obtenerRanking(
+            @RequestHeader(value = "Authorization", required = false) String auth,
+            @RequestParam(defaultValue = "5") int top
+    ) {
+        sessions.validar(auth);
+        return oracle.obtenerRanking(top);
     }
 
     @GetMapping("/reportes/cuentas")
     public List<Map<String, Object>> obtenerInformeCuentas(
-            @RequestHeader(value = "Authorization", required = false) String authHeader,
-            @RequestParam(required = false) Long idPlan
+            @RequestHeader(value = "Authorization", required = false) String auth,
+            @RequestParam(required = false) Long plan
     ) {
-        sessionManager.validarAdmin(authHeader);
-        return oracleService.obtenerInformeCuentas(idPlan);
+        sessions.validarAdmin(auth);
+        return oracle.obtenerInformeCuentas(plan);
     }
 
     @GetMapping("/reportes/anual")
     public Map<String, Object> obtenerReporteAnual(
-            @RequestParam(defaultValue = "5") int top,
+            @RequestHeader(value = "Authorization", required = false) String auth,
+            @RequestParam(defaultValue = "10") int top,
             @RequestParam(defaultValue = "2023") int anio
     ) {
-        List<String> lineas = oracleService.ejecutarReporteAnual(top, anio);
-        return Map.of(
-                "top", top,
-                "anio", anio,
-                "lineas", lineas
-        );
+        sessions.validar(auth);
+        return Map.of("lineas", oracle.ejecutarReporteAnual(top, anio));
     }
 }

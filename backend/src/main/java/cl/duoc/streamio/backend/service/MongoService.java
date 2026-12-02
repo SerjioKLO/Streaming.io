@@ -19,15 +19,30 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Servicio de acceso a la colección MongoDB "contenidos" usando MongoTemplate.
+ * Servicio para operaciones de catálogo y administración sobre la colección "contenidos" en MongoDB.
  */
 @Service
 public class MongoService {
 
     private static final String COLLECTION = "contenidos";
+
+    private static final Set<String> ALLOWED_FIELDS = Set.of(
+            "titulo",
+            "tipo",
+            "anio_lanzamiento",
+            "clasificacion",
+            "sinopsis",
+            "generos",
+            "calidad_maxima",
+            "disponible",
+            "duracion_min",
+            "video_url",
+            "idiomas"
+    );
 
     private final MongoTemplate mongoTemplate;
 
@@ -36,7 +51,7 @@ public class MongoService {
     }
 
     /**
-     * Busca en el catálogo filtrando disponibles, tipo, género y título (case-insensitive).
+     * Busca contenidos disponibles aplicando filtros opcionales por tipo, género y título.
      */
     public List<Map<String, Object>> buscarCatalogo(String q, String tipo, String genero) {
         List<Criteria> filters = new ArrayList<>();
@@ -52,11 +67,11 @@ public class MongoService {
             filters.add(Criteria.where("titulo").regex(Pattern.quote(q.trim()), "i"));
         }
 
-        Criteria combined = filters.size() == 1
+        Criteria criteria = filters.size() == 1
                 ? filters.getFirst()
                 : new Criteria().andOperator(filters);
 
-        Query query = new Query(combined);
+        Query query = new Query(criteria);
         query.fields()
                 .include("titulo")
                 .include("tipo")
@@ -68,11 +83,11 @@ public class MongoService {
         query.limit(60);
 
         List<Document> docs = mongoTemplate.find(query, Document.class, COLLECTION);
-        return docs.stream().map(MongoService::normalizeDocument).toList();
+        return docs.stream().map(MongoService::toHexIdMap).toList();
     }
 
     /**
-     * Retorna los géneros distintos existentes en "contenidos" ordenados alfabéticamente.
+     * Lista los géneros distintos ordenados alfabéticamente.
      */
     public List<String> listarGeneros() {
         List<String> generos = mongoTemplate.findDistinct(new Query(), "generos", COLLECTION, String.class);
@@ -86,7 +101,7 @@ public class MongoService {
     }
 
     /**
-     * Obtiene el documento completo de un contenido por su ObjectId.
+     * Obtiene el documento completo de un contenido a partir de su ObjectId.
      */
     public Map<String, Object> obtenerDetalle(String id) {
         ObjectId objectId = parseObjectId(id);
@@ -94,52 +109,61 @@ public class MongoService {
         if (doc == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
         }
-        return normalizeDocument(doc);
+        return toHexIdMap(doc);
     }
 
     /**
-     * Cuenta la cantidad de contenidos marcados como disponibles.
+     * Cuenta los documentos disponibles en la colección.
      */
     public long contarDisponibles() {
         return mongoTemplate.count(new Query(Criteria.where("disponible").is(true)), COLLECTION);
     }
 
     /**
-     * Inserta un nuevo contenido asignando fecha_agregado actual.
+     * Inserta un nuevo contenido filtrando campos permitidos y devuelve su _id en hexadecimal.
      */
-    public Map<String, Object> crearContenido(Map<String, Object> body) {
-        if (body == null || body.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo del contenido es obligatorio");
+    public String crearContenido(Map<String, Object> body) {
+        if (body == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud es obligatorio");
         }
-        Document doc = new Document(body);
-        doc.remove("_id");
-        doc.put("fecha_agregado", new Date());
+        Object tituloObj = body.get("titulo");
+        if (tituloObj == null || tituloObj.toString().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El campo titulo no puede estar vacío");
+        }
+
+        Document doc = new Document();
+        for (Map.Entry<String, Object> entry : body.entrySet()) {
+            if (ALLOWED_FIELDS.contains(entry.getKey())) {
+                doc.put(entry.getKey(), entry.getValue());
+            }
+        }
         doc.putIfAbsent("disponible", true);
+        doc.put("fecha_agregado", new Date());
+
         Document inserted = mongoTemplate.insert(doc, COLLECTION);
-        return normalizeDocument(inserted);
+        ObjectId id = inserted.getObjectId("_id");
+        return id != null ? id.toHexString() : null;
     }
 
     /**
-     * Actualiza campos de un contenido existente mediante $set.
+     * Actualiza los campos permitidos de un contenido mediante $set y devuelve modifiedCount.
      */
-    public Map<String, Object> actualizarContenido(String id, Map<String, Object> body) {
+    public long actualizarContenido(String id, Map<String, Object> body) {
         ObjectId objectId = parseObjectId(id);
         if (body == null || body.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe indicar al menos un campo para actualizar");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar campos para actualizar");
         }
 
         Update update = new Update();
-        boolean hasFields = false;
+        boolean hasAllowedField = false;
         for (Map.Entry<String, Object> entry : body.entrySet()) {
-            String key = entry.getKey();
-            if ("_id".equals(key) || "id".equals(key)) {
-                continue;
+            if (ALLOWED_FIELDS.contains(entry.getKey())) {
+                update.set(entry.getKey(), entry.getValue());
+                hasAllowedField = true;
             }
-            update.set(key, entry.getValue());
-            hasFields = true;
         }
-        if (!hasFields) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No hay campos válidos para actualizar");
+        if (!hasAllowedField) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se enviaron campos permitidos para actualizar");
         }
 
         UpdateResult result = mongoTemplate.updateFirst(
@@ -147,25 +171,19 @@ public class MongoService {
                 update,
                 COLLECTION
         );
-        if (result.getMatchedCount() == 0) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
-        }
-        return obtenerDetalle(id);
+        return result.getModifiedCount();
     }
 
     /**
-     * Elimina un contenido por su ObjectId.
+     * Elimina un contenido por su ObjectId y devuelve deletedCount.
      */
-    public Map<String, Object> eliminarContenido(String id) {
+    public long eliminarContenido(String id) {
         ObjectId objectId = parseObjectId(id);
         DeleteResult result = mongoTemplate.remove(
                 new Query(Criteria.where("_id").is(objectId)),
                 COLLECTION
         );
-        if (result.getDeletedCount() == 0) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
-        }
-        return Map.of("eliminado", true, "_id", id);
+        return result.getDeletedCount();
     }
 
     private static ObjectId parseObjectId(String id) {
@@ -175,7 +193,7 @@ public class MongoService {
         return new ObjectId(id);
     }
 
-    private static Map<String, Object> normalizeDocument(Document doc) {
+    private static Map<String, Object> toHexIdMap(Document doc) {
         Map<String, Object> map = new LinkedHashMap<>(doc);
         Object id = map.get("_id");
         if (id instanceof ObjectId objectId) {

@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Servicio de integración con Oracle Autonomous Database mediante JDBC y PL/SQL.
+ * Servicio JDBC/PL-SQL para interactuar con Oracle Autonomous Database.
  */
 @Service
 public class OracleService {
@@ -37,7 +37,7 @@ public class OracleService {
     }
 
     /**
-     * Ejecuta sp_login para autenticar al usuario y controlar intentos fallidos/bloqueo.
+     * Ejecuta sp_login(email, clave, OUT id, OUT estado, OUT intentos).
      */
     public Map<String, Object> login(String email, String clave) {
         return jdbcTemplate.execute(
@@ -53,11 +53,12 @@ public class OracleService {
                 (CallableStatementCallback<Map<String, Object>>) cs -> {
                     cs.execute();
                     BigDecimal idBd = cs.getBigDecimal(3);
+                    String estado = cs.getString(4);
                     BigDecimal intentosBd = cs.getBigDecimal(5);
 
                     Map<String, Object> result = new LinkedHashMap<>();
-                    result.put("id_usuario", idBd != null ? idBd.longValue() : null);
-                    result.put("estado", cs.getString(4));
+                    result.put("id", idBd != null ? idBd.longValue() : null);
+                    result.put("estado", estado);
                     result.put("intentos", intentosBd != null ? intentosBd.intValue() : 0);
                     return result;
                 }
@@ -65,43 +66,41 @@ public class OracleService {
     }
 
     /**
-     * Lista los perfiles asociados a un usuario.
+     * Lista los perfiles pertenecientes al usuario indicado.
      */
     public List<Map<String, Object>> listarPerfiles(Long idUsuario) {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT id_perfil, nombre_perfil, avatar_url, es_infantil FROM PERFIL WHERE USUARIO_id_usuario = ? ORDER BY id_perfil",
+                "SELECT id_perfil, nombre_perfil, es_infantil FROM PERFIL WHERE USUARIO_id_usuario = ? ORDER BY id_perfil",
                 idUsuario
         );
         return normalizeRows(rows);
     }
 
     /**
-     * Verifica si un perfil pertenece al usuario autenticado.
+     * Valida que el perfil pertenezca al usuario; lanza 403 si no existe coincidencia.
      */
-    public boolean validarPerfilDelUsuario(Long idPerfil, Long idUsuario) {
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM PERFIL WHERE id_perfil = ? AND USUARIO_id_usuario = ?",
-                Integer.class,
+    public void validarPerfilDelUsuario(Long idPerfil, Long idUsuario) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT id_perfil FROM PERFIL WHERE id_perfil = ? AND USUARIO_id_usuario = ?",
                 idPerfil,
                 idUsuario
         );
-        return count != null && count > 0;
+        if (rows.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Perfil no válido");
+        }
     }
 
     /**
-     * Valida cupo disponible con pkg_gestion_streaming.fn_perfiles_disponibles e inserta un nuevo perfil.
+     * Verifica cupo disponible y crea un nuevo perfil usando seq_perfil.NEXTVAL.
      */
-    public Map<String, Object> crearPerfil(Long idUsuario, String nombre, boolean infantil) {
+    public List<Map<String, Object>> crearPerfil(Long idUsuario, String nombre, boolean infantil) {
         Integer cupo = jdbcTemplate.queryForObject(
                 "SELECT pkg_gestion_streaming.fn_perfiles_disponibles(?) FROM dual",
                 Integer.class,
                 idUsuario
         );
         if (cupo == null || cupo < 1) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Has alcanzado el límite de perfiles disponibles para tu plan"
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tu plan no permite más perfiles");
         }
 
         jdbcTemplate.update(
@@ -112,27 +111,20 @@ public class OracleService {
                 infantil ? "1" : "0",
                 idUsuario
         );
-
-        List<Map<String, Object>> created = jdbcTemplate.queryForList(
-                "SELECT id_perfil, nombre_perfil, avatar_url, es_infantil FROM PERFIL " +
-                        "WHERE USUARIO_id_usuario = ? ORDER BY id_perfil DESC FETCH FIRST 1 ROW ONLY",
-                idUsuario
-        );
-        return created.isEmpty() ? Map.of("nombre_perfil", nombre, "es_infantil", infantil ? "1" : "0") : normalizeRow(created.getFirst());
+        return listarPerfiles(idUsuario);
     }
 
     /**
-     * Obtiene la calificación promedio por cada id_contenido usando fn_promedio_calificacion.
+     * Obtiene el promedio de calificación por cada id_contenido.
      */
     public Map<Long, Double> obtenerNotasContenido() {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT id_contenido, fn_promedio_calificacion(id_contenido) AS nota FROM CONTENIDO"
         );
         Map<Long, Double> notas = new HashMap<>();
-        for (Map<String, Object> row : rows) {
-            Map<String, Object> norm = normalizeRow(row);
-            Number id = (Number) norm.get("id_contenido");
-            Number nota = (Number) norm.get("nota");
+        for (Map<String, Object> row : normalizeRows(rows)) {
+            Number id = (Number) row.get("id_contenido");
+            Number nota = (Number) row.get("nota");
             if (id != null) {
                 notas.put(id.longValue(), nota != null ? nota.doubleValue() : null);
             }
@@ -141,7 +133,7 @@ public class OracleService {
     }
 
     /**
-     * Evalúa aptitud parental por contenido para un perfil usando pkg_gestion_streaming.fn_perfil_apto.
+     * Obtiene el indicador de aptitud ('S'/'N') por cada contenido para el perfil dado.
      */
     public Map<Long, String> obtenerAptitudPorPerfil(Long idPerfil) {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
@@ -149,10 +141,9 @@ public class OracleService {
                 idPerfil
         );
         Map<Long, String> aptitud = new HashMap<>();
-        for (Map<String, Object> row : rows) {
-            Map<String, Object> norm = normalizeRow(row);
-            Number id = (Number) norm.get("id_contenido");
-            Object apto = norm.get("apto");
+        for (Map<String, Object> row : normalizeRows(rows)) {
+            Number id = (Number) row.get("id_contenido");
+            Object apto = row.get("apto");
             if (id != null && apto != null) {
                 aptitud.put(id.longValue(), apto.toString());
             }
@@ -161,7 +152,7 @@ public class OracleService {
     }
 
     /**
-     * Registra una reproducción en historial mediante sp_registrar_reproduccion.
+     * Registra una reproducción mediante sp_registrar_reproduccion(perfil, contenido, OUT codigo, OUT mensaje).
      */
     public Map<String, Object> registrarReproduccion(Long idPerfil, Long idContenido) {
         return jdbcTemplate.execute(
@@ -176,16 +167,18 @@ public class OracleService {
                 (CallableStatementCallback<Map<String, Object>>) cs -> {
                     cs.execute();
                     BigDecimal codigoBd = cs.getBigDecimal(3);
-                    Map<String, Object> result = new LinkedHashMap<>();
-                    result.put("codigo", codigoBd != null ? codigoBd.intValue() : -1);
-                    result.put("mensaje", cs.getString(4));
-                    return result;
+                    int codigo = codigoBd != null ? codigoBd.intValue() : -1;
+                    String mensaje = cs.getString(4);
+                    return Map.of(
+                            "codigo", codigo,
+                            "mensaje", mensaje != null ? mensaje : ""
+                    );
                 }
         );
     }
 
     /**
-     * Obtiene los KPIs globales desde Oracle.
+     * Obtiene los KPIs generales desde Oracle.
      */
     public Map<String, Object> obtenerKpisOracle() {
         Map<String, Object> row = jdbcTemplate.queryForMap(
@@ -226,13 +219,12 @@ public class OracleService {
     }
 
     /**
-     * Habilita DBMS_OUTPUT, ejecuta SP_REPORTE_TOP_CONTENIDOS y lee las líneas generadas en la misma conexión.
+     * Habilita DBMS_OUTPUT, ejecuta SP_REPORTE_TOP_CONTENIDOS y lee línea por línea en la misma conexión.
      */
     public List<String> ejecutarReporteAnual(int top, int anio) {
         return jdbcTemplate.execute((ConnectionCallback<List<String>>) con -> {
             List<String> lines = new ArrayList<>();
-            try (CallableStatement enable = con.prepareCall("{call DBMS_OUTPUT.ENABLE(?)}")) {
-                enable.setInt(1, 1_000_000);
+            try (CallableStatement enable = con.prepareCall("{call DBMS_OUTPUT.ENABLE(1000000)}")) {
                 enable.execute();
             }
             try {
@@ -257,7 +249,7 @@ public class OracleService {
                 try (CallableStatement disable = con.prepareCall("{call DBMS_OUTPUT.DISABLE}")) {
                     disable.execute();
                 } catch (SQLException ignored) {
-                    // Ignorar fallo al limpiar buffer DBMS_OUTPUT
+                    // Evita ocultar excepciones principales al limpiar el buffer DBMS_OUTPUT
                 }
             }
             return lines;
@@ -265,7 +257,7 @@ public class OracleService {
     }
 
     /**
-     * Consulta datos del usuario/plan, calcula precio con descuento y audita perfiles.
+     * Obtiene datos del usuario/plan, calcula precio con descuento y audita perfiles.
      */
     public Map<String, Object> obtenerEstadoCuenta(Long idUsuario, double descuento) {
         List<Map<String, Object>> userRows = jdbcTemplate.queryForList(
@@ -302,24 +294,24 @@ public class OracleService {
                     BigDecimal totalBd = cs.getBigDecimal(2);
                     BigDecimal limiteBd = cs.getBigDecimal(3);
                     Map<String, Object> audit = new LinkedHashMap<>();
-                    audit.put("total_perfiles", totalBd != null ? totalBd.intValue() : 0);
-                    audit.put("limite_perfiles", limiteBd != null ? limiteBd.intValue() : 0);
-                    audit.put("cumple_plan", cs.getString(4));
+                    audit.put("total", totalBd != null ? totalBd.intValue() : 0);
+                    audit.put("limite", limiteBd != null ? limiteBd.intValue() : 0);
+                    audit.put("cumple", cs.getString(4));
                     return audit;
                 }
         );
 
-        Map<String, Object> estadoCuenta = new LinkedHashMap<>(normalizeRow(userRows.getFirst()));
-        estadoCuenta.put("descuento", descuento);
-        estadoCuenta.put("precio_final", precioFinal);
+        Map<String, Object> result = new LinkedHashMap<>(normalizeRow(userRows.getFirst()));
+        result.put("descuento", descuento);
+        result.put("precio_final", precioFinal);
         if (auditoria != null) {
-            estadoCuenta.putAll(auditoria);
+            result.putAll(auditoria);
         }
-        return estadoCuenta;
+        return result;
     }
 
     /**
-     * Lista las últimas 15 filas de AUDITORIA_USUARIO.
+     * Consulta las últimas 15 filas de AUDITORIA_USUARIO ordenadas por id_auditoria DESC.
      */
     public List<Map<String, Object>> listarAuditoria() {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
@@ -330,9 +322,9 @@ public class OracleService {
     }
 
     /**
-     * Ejecuta sp_desbloquear_cuentas para restablecer cuentas bloqueadas.
+     * Ejecuta sp_desbloquear_cuentas para desbloquear todas las cuentas bloqueadas.
      */
-    public Map<String, Object> desbloquearCuentas() {
+    public void desbloquearCuentas() {
         jdbcTemplate.execute(
                 (Connection con) -> con.prepareCall("{call sp_desbloquear_cuentas}"),
                 (CallableStatementCallback<Void>) cs -> {
@@ -340,24 +332,23 @@ public class OracleService {
                     return null;
                 }
         );
-        return Map.of("mensaje", "Cuentas desbloqueadas correctamente");
     }
 
     private List<Map<String, Object>> executeCursorProcedure(
             String callSql,
             SqlBinder binder,
-            int cursorIndex
+            int cursorParamIndex
     ) {
         return jdbcTemplate.execute(
                 (Connection con) -> {
                     CallableStatement cs = con.prepareCall(callSql);
                     binder.bind(cs);
-                    cs.registerOutParameter(cursorIndex, OracleTypes.CURSOR);
+                    cs.registerOutParameter(cursorParamIndex, OracleTypes.CURSOR);
                     return cs;
                 },
                 (CallableStatementCallback<List<Map<String, Object>>>) cs -> {
                     cs.execute();
-                    try (ResultSet rs = (ResultSet) cs.getObject(cursorIndex)) {
+                    try (ResultSet rs = (ResultSet) cs.getObject(cursorParamIndex)) {
                         return resultSetToList(rs);
                     }
                 }
@@ -374,8 +365,8 @@ public class OracleService {
         while (rs.next()) {
             Map<String, Object> row = new LinkedHashMap<>();
             for (int i = 1; i <= columnCount; i++) {
-                String label = meta.getColumnLabel(i).toLowerCase(Locale.ROOT);
-                row.put(label, rs.getObject(i));
+                String columnName = meta.getColumnLabel(i).toLowerCase(Locale.ROOT);
+                row.put(columnName, rs.getObject(i));
             }
             rows.add(row);
         }
