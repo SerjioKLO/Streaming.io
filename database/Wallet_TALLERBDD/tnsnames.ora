@@ -1,0 +1,12 @@
+tallerbdd_high = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.sa-santiago-1.oraclecloud.com))(connect_data=(service_name=g3a1c8f2a6f0ae0_tallerbdd_high.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+tallerbdd_medium = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.sa-santiago-1.oraclecloud.com))(connect_data=(service_name=g3a1c8f2a6f0ae0_tallerbdd_medium.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+tallerbdd_low = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.sa-santiago-1.oraclecloud.com))(connect_data=(service_name=g3a1c8f2a6f0ae0_tallerbdd_low.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+tallerbdd_tp = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.sa-santiago-1.oraclecloud.com))(connect_data=(service_name=g3a1c8f2a6f0ae0_tallerbdd_tp.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+tallerbdd_tpurgent = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.sa-santiago-1.oraclecloud.com))(connect_data=(service_name=g3a1c8f2a6f0ae0_tallerbdd_tpurgent.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+
+
