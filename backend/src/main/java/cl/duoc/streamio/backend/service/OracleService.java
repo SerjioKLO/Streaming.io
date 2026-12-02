@@ -8,8 +8,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
+import java.sql.Clob;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -130,6 +133,53 @@ public class OracleService {
             }
         }
         return notas;
+    }
+
+    /**
+     * Obtiene la metadata relacional consolidada de CONTENIDO en Oracle indexada por id_contenido.
+     */
+    public Map<Long, Map<String, Object>> obtenerContenidosMetadata() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT c.id_contenido, c.titulo, c.sinopsis, c.anio_lanzamiento, c.duracion_minutos, " +
+                        "p.nombre AS productora, tc.nombre AS tipo_contenido, ce.nombre AS clasificacion_edad, " +
+                        "fn_promedio_calificacion(c.id_contenido) AS nota " +
+                        "FROM CONTENIDO c " +
+                        "JOIN PRODUCTORA p ON p.id_productora = c.PRODUCTORA_id_productora " +
+                        "JOIN TIPO_CONTENIDO tc ON tc.id_tipo_contenido = c.TIPO_CONTENIDO_id_tipo_contenido " +
+                        "JOIN CLASIF_EDAD ce ON ce.id_clasif_edad = c.CLASIF_EDAD_id_clasif_edad"
+        );
+        Map<Long, Map<String, Object>> metadata = new HashMap<>();
+        for (Map<String, Object> row : normalizeRows(rows)) {
+            Number id = (Number) row.get("id_contenido");
+            if (id != null) {
+                metadata.put(id.longValue(), row);
+            }
+        }
+        return metadata;
+    }
+
+    /**
+     * Obtiene la metadata relacional de un contenido específico en Oracle por su id_contenido.
+     */
+    public Map<String, Object> obtenerContenidoMetadataPorId(Long idContenido) {
+        if (idContenido == null) {
+            return null;
+        }
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "SELECT c.id_contenido, c.titulo, c.sinopsis, c.anio_lanzamiento, c.duracion_minutos, " +
+                        "p.nombre AS productora, tc.nombre AS tipo_contenido, ce.nombre AS clasificacion_edad, " +
+                        "fn_promedio_calificacion(c.id_contenido) AS nota " +
+                        "FROM CONTENIDO c " +
+                        "JOIN PRODUCTORA p ON p.id_productora = c.PRODUCTORA_id_productora " +
+                        "JOIN TIPO_CONTENIDO tc ON tc.id_tipo_contenido = c.TIPO_CONTENIDO_id_tipo_contenido " +
+                        "JOIN CLASIF_EDAD ce ON ce.id_clasif_edad = c.CLASIF_EDAD_id_clasif_edad " +
+                        "WHERE c.id_contenido = ?",
+                idContenido
+        );
+        if (rows.isEmpty()) {
+            return null;
+        }
+        return normalizeRow(rows.getFirst());
     }
 
     /**
@@ -384,9 +434,26 @@ public class OracleService {
     private static Map<String, Object> normalizeRow(Map<String, Object> row) {
         Map<String, Object> normalized = new LinkedHashMap<>();
         for (Map.Entry<String, Object> entry : row.entrySet()) {
-            normalized.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue());
+            normalized.put(entry.getKey().toLowerCase(Locale.ROOT), convertOracleValue(entry.getValue()));
         }
         return normalized;
+    }
+
+    private static Object convertOracleValue(Object value) {
+        if (value instanceof Clob clob) {
+            try (Reader reader = clob.getCharacterStream()) {
+                StringBuilder sb = new StringBuilder();
+                char[] buf = new char[1024];
+                int read;
+                while ((read = reader.read(buf)) != -1) {
+                    sb.append(buf, 0, read);
+                }
+                return sb.toString();
+            } catch (SQLException | IOException e) {
+                throw new IllegalStateException("Error al leer CLOB de Oracle", e);
+            }
+        }
+        return value;
     }
 
     @FunctionalInterface

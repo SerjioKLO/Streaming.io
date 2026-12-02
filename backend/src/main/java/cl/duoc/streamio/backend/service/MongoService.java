@@ -13,10 +13,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -41,7 +43,16 @@ public class MongoService {
             "disponible",
             "duracion_min",
             "video_url",
-            "idiomas"
+            "idiomas",
+            "poster_url",
+            "backdrop_url",
+            "productora",
+            "director",
+            "tematica",
+            "narrador",
+            "id_oracle",
+            "reparto",
+            "temporadas"
     );
 
     private final MongoTemplate mongoTemplate;
@@ -58,7 +69,7 @@ public class MongoService {
         filters.add(Criteria.where("disponible").is(true));
 
         if (tipo != null && !tipo.isBlank()) {
-            filters.add(Criteria.where("tipo").is(tipo.trim()));
+            filters.add(Criteria.where("tipo").is(normalizarFiltroTipo(tipo)));
         }
         if (genero != null && !genero.isBlank()) {
             filters.add(Criteria.where("generos").is(genero.trim()));
@@ -72,13 +83,6 @@ public class MongoService {
                 : new Criteria().andOperator(filters);
 
         Query query = new Query(criteria);
-        query.fields()
-                .include("titulo")
-                .include("tipo")
-                .include("anio_lanzamiento")
-                .include("clasificacion")
-                .include("generos")
-                .include("id_oracle");
         query.with(Sort.by(Sort.Direction.ASC, "titulo"));
         query.limit(60);
 
@@ -101,15 +105,37 @@ public class MongoService {
     }
 
     /**
-     * Obtiene el documento completo de un contenido a partir de su ObjectId.
+     * Obtiene el documento completo de un contenido a partir de su ObjectId o de id_oracle numérico.
      */
     public Map<String, Object> obtenerDetalle(String id) {
-        ObjectId objectId = parseObjectId(id);
-        Document doc = mongoTemplate.findById(objectId, Document.class, COLLECTION);
-        if (doc == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
+        if (id != null && ObjectId.isValid(id)) {
+            Document doc = mongoTemplate.findById(new ObjectId(id), Document.class, COLLECTION);
+            if (doc == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
+            }
+            return toHexIdMap(doc);
         }
-        return toHexIdMap(doc);
+
+        if (id != null && id.matches("\\d+")) {
+            Long idOracle = Long.parseLong(id);
+            Document doc = mongoTemplate.findOne(
+                    new Query(Criteria.where("id_oracle").is(idOracle)),
+                    Document.class,
+                    COLLECTION
+            );
+            if (doc == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
+            }
+            return toHexIdMap(doc);
+        }
+
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ID de contenido inválido");
+    }
+
+    private static String normalizarFiltroTipo(String tipo) {
+        String sinTildes = Normalizer.normalize(tipo.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        return sinTildes.toLowerCase(Locale.ROOT);
     }
 
     /**

@@ -2,6 +2,7 @@ package cl.duoc.streamio.backend.controller;
 
 import cl.duoc.streamio.backend.security.SessionManager;
 import cl.duoc.streamio.backend.security.SessionManager.UserSession;
+import cl.duoc.streamio.backend.service.ContenidoNormalizer;
 import cl.duoc.streamio.backend.service.MongoService;
 import cl.duoc.streamio.backend.service.OracleService;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Controlador REST para exploración del catálogo y registro de reproducciones.
+ * Controlador REST para exploración del catálogo unificado y registro de reproducciones.
  */
 @RestController
 @RequestMapping("/api")
@@ -44,7 +45,7 @@ public class CatalogoController {
     ) {
         UserSession user = sessions.validar(auth);
         List<Map<String, Object>> catalogo = mongo.buscarCatalogo(q, tipo, genero);
-        Map<Long, Double> notas = oracle.obtenerNotasContenido();
+        Map<Long, Map<String, Object>> oracleMeta = oracle.obtenerContenidosMetadata();
 
         Map<Long, String> aptos = Map.of();
         if (perfil != null) {
@@ -52,13 +53,10 @@ public class CatalogoController {
             aptos = oracle.obtenerAptitudPorPerfil(perfil);
         }
 
-        for (Map<String, Object> doc : catalogo) {
-            Object idOracleObj = doc.get("id_oracle");
-            Long idOracle = idOracleObj instanceof Number n ? n.longValue() : null;
-            doc.put("nota", idOracle != null ? notas.get(idOracle) : null);
-            doc.put("restringido", idOracle != null && "N".equals(aptos.get(idOracle)));
-        }
-        return catalogo;
+        final Map<Long, String> aptosFinal = aptos;
+        return catalogo.stream()
+                .map(doc -> normalizarConOracle(doc, oracleMeta, aptosFinal))
+                .toList();
     }
 
     @GetMapping("/generos")
@@ -72,10 +70,22 @@ public class CatalogoController {
     @GetMapping("/contenido/{id}")
     public Map<String, Object> obtenerDetalle(
             @RequestHeader(value = "Authorization", required = false) String auth,
-            @PathVariable String id
+            @PathVariable String id,
+            @RequestParam(required = false) Long perfil
     ) {
-        sessions.validar(auth);
-        return mongo.obtenerDetalle(id);
+        UserSession user = sessions.validar(auth);
+        Map<String, Object> doc = mongo.obtenerDetalle(id);
+        Long idOracle = extractIdOracle(doc);
+        Map<String, Object> meta = oracle.obtenerContenidoMetadataPorId(idOracle);
+
+        boolean restringido = false;
+        if (perfil != null && idOracle != null) {
+            oracle.validarPerfilDelUsuario(perfil, user.id());
+            Map<Long, String> aptos = oracle.obtenerAptitudPorPerfil(perfil);
+            restringido = "N".equals(aptos.get(idOracle));
+        }
+
+        return ContenidoNormalizer.normalizar(doc, meta, null, restringido);
     }
 
     @PostMapping("/reproducir")
@@ -95,7 +105,8 @@ public class CatalogoController {
         Long idPerfil = perfilNum.longValue();
         oracle.validarPerfilDelUsuario(idPerfil, user.id());
 
-        Number idOracleNum = body.get("id_oracle") instanceof Number n ? n : null;
+        Object idRaw = body.containsKey("id") ? body.get("id") : body.get("id_oracle");
+        Number idOracleNum = idRaw instanceof Number n ? n : null;
         if (idOracleNum == null) {
             return ResponseEntity.badRequest().body(
                     Map.of("error", "El título solo existe en MongoDB y no está vinculado a Oracle")
@@ -110,5 +121,24 @@ public class CatalogoController {
             return ResponseEntity.ok(Map.of("mensaje", mensaje));
         }
         return ResponseEntity.badRequest().body(Map.of("error", mensaje, "codigo", codigo));
+    }
+
+    private static Map<String, Object> normalizarConOracle(
+            Map<String, Object> doc,
+            Map<Long, Map<String, Object>> oracleMeta,
+            Map<Long, String> aptos
+    ) {
+        Long idOracle = extractIdOracle(doc);
+        Map<String, Object> meta = idOracle != null ? oracleMeta.get(idOracle) : null;
+        boolean restringido = idOracle != null && "N".equals(aptos.get(idOracle));
+        return ContenidoNormalizer.normalizar(doc, meta, null, restringido);
+    }
+
+    private static Long extractIdOracle(Map<String, Object> doc) {
+        if (doc == null) {
+            return null;
+        }
+        Object idOracleObj = doc.get("id_oracle");
+        return idOracleObj instanceof Number n ? n.longValue() : null;
     }
 }
