@@ -264,29 +264,29 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
 
           <div className="relative z-10">
             <DialogHeader>
-              <div className="flex flex-wrap items-center gap-2 pr-10 text-xs font-medium text-zinc-400">
-                <span className="rounded border border-white/15 bg-white/5 px-2 py-0.5 uppercase tracking-wider text-zinc-200">
+              <div className="flex flex-wrap items-center gap-2 pr-10 text-xs font-medium text-zinc-300">
+                <span className="glass-pill rounded-full px-2.5 py-0.5 uppercase tracking-wider text-white">
                   {TIPO_LABELS[doc.tipo] || doc.tipo || 'Contenido'}
                 </span>
                 {doc.anio && <span>{doc.anio}</span>}
                 {doc.clasificacion && (
-                  <span className="rounded border border-white/15 px-1.5 py-0.5 text-zinc-200">
+                  <span className="glass-pill rounded-full px-2 py-0.5 text-white">
                     {doc.clasificacion}
                   </span>
                 )}
                 {doc.nota != null && (
-                  <span className="inline-flex items-center gap-1 text-zinc-200">
+                  <span className="inline-flex items-center gap-1 text-white">
                     <Star className="h-3.5 w-3.5 fill-white text-white" aria-hidden="true" />
                     {doc.nota}
                   </span>
                 )}
                 {detalles.calidadMaxima && (
-                  <span className="rounded border border-white/10 px-1.5 py-0.5 text-zinc-300">
+                  <span className="glass-pill rounded-full px-2 py-0.5 text-zinc-100">
                     {detalles.calidadMaxima}
                   </span>
                 )}
                 {doc.restringido && (
-                  <span className="inline-flex items-center gap-1 rounded border border-white/15 bg-black/50 px-2 py-0.5 text-zinc-300">
+                  <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-zinc-100">
                     <Lock className="h-3 w-3" aria-hidden="true" />
                     Bloqueado para perfil infantil
                   </span>
@@ -304,6 +304,7 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                 size="lg"
                 disabled={loadingDetalle || playingRequest}
                 onClick={() => playTitle()}
+                className="rounded-full"
               >
                 <Play className="h-4 w-4 fill-black" aria-hidden="true" />
                 {playingRequest ? 'Preparando reproducción...' : 'Reproducir ahora'}
@@ -378,7 +379,7 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                       <button
                         type="button"
                         onClick={() => setPaused((p) => !p)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                        className="glass-button inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                       >
                         {paused ? (
                           <>
@@ -460,10 +461,10 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => setTemporadaIdx(idx)}
-                            className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                               isSelected
                                 ? 'bg-white text-black'
-                                : 'border border-white/10 text-zinc-400 hover:text-white'
+                                : 'glass-pill hover:bg-white/15 hover:text-white'
                             }`}
                           >
                             Temporada {temp.numero ?? idx + 1}
@@ -496,10 +497,11 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                               <span className="text-xs text-zinc-400">{ep.duracionMin} min</span>
                             )}
                             <Button
-                              variant="secondary"
+                              variant="glass"
                               size="sm"
                               disabled={playingRequest}
                               onClick={() => playTitle(ep)}
+                              className="rounded-full"
                             >
                               <Play className="h-3 w-3" aria-hidden="true" />
                               Ver

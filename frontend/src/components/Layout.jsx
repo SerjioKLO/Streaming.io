@@ -136,14 +136,14 @@ export default function Layout() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0A0A0A] font-sans text-zinc-100">
-        <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0A0A0A]/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="flex items-center gap-6">
+        <header className="sticky top-3 z-50 mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="glass-panel flex h-14 items-center justify-between gap-4 rounded-full px-4 sm:px-5">
+            <div className="flex items-center gap-5">
               <NavLink
                 to="/catalogo"
-                className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg"
+                className="flex items-center gap-2.5 rounded-full py-1 pr-2 text-base font-semibold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:text-lg"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-black">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm font-bold text-black">
                   S
                 </span>
                 <span>Streamio</span>
@@ -153,10 +153,10 @@ export default function Layout() {
                 <NavLink
                   to="/catalogo"
                   className={({ isActive }) =>
-                    `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    `rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                       isActive
-                        ? 'bg-white/10 text-white'
-                        : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+                        ? 'glass-pill text-white'
+                        : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                     }`
                   }
                 >
@@ -177,17 +177,17 @@ export default function Layout() {
                   setOpenPath((prev) => (prev === location.pathname ? null : location.pathname))
                 }}
                 onKeyDown={handleTriggerKeyDown}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-full border px-2.5 py-1.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-full px-2 py-1 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                   menuOpen
-                    ? 'border-white/25 bg-white/10 text-white'
-                    : 'border-white/10 bg-[#141414]/80 text-zinc-200 hover:border-white/20 hover:bg-white/10'
+                    ? 'glass-button text-white'
+                    : 'glass-pill hover:bg-white/15 hover:text-white'
                 }`}
               >
                 <span
                   className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
                     esInfantil
-                      ? 'border border-amber-400/35 bg-amber-500/15 text-amber-200'
-                      : 'border border-white/15 bg-white/10 text-white'
+                      ? 'border border-amber-400/35 bg-amber-500/20 text-amber-200'
+                      : 'border border-white/20 bg-white/15 text-white'
                   }`}
                 >
                   {inicial}
@@ -196,12 +196,12 @@ export default function Layout() {
                   {nombrePerfil}
                 </span>
                 {esInfantil && (
-                  <span className="hidden rounded-full border border-amber-400/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-200 md:inline">
+                  <span className="hidden rounded-full border border-amber-400/25 bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-200 md:inline">
                     Infantil
                   </span>
                 )}
                 <ChevronDown
-                  className={`h-4 w-4 text-zinc-400 transition-transform duration-200 ${
+                  className={`mr-1 h-4 w-4 text-zinc-300 transition-transform duration-200 ${
                     menuOpen ? 'rotate-180 text-white' : ''
                   }`}
                   aria-hidden="true"
@@ -219,7 +219,7 @@ export default function Layout() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.14, ease: 'easeOut' }}
-                    className="absolute right-0 mt-2 w-68 origin-top-right rounded-xl border border-white/10 bg-[#141414]/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                    className="glass-panel absolute right-0 mt-3 w-68 origin-top-right rounded-2xl p-1.5"
                   >
                     <div className="px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2">

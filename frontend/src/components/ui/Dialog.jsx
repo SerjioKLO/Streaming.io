@@ -53,20 +53,20 @@ export function Dialog({ open, onOpenChange, ariaLabelledBy, ariaLabel, children
         }
         pressedOutsideRef.current = false
       }}
-      className="m-auto w-[min(94vw,56rem)] max-h-[90vh] overflow-visible bg-transparent p-0 font-sans text-white backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(94vw,56rem)] max-h-[90vh] overflow-visible bg-transparent p-0 font-sans text-white backdrop:bg-black/60 backdrop:backdrop-blur-md"
     >
       {open && (
         <motion.div
           initial={{ opacity: 0, scale: 0.97, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="relative max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] shadow-2xl"
+          className="glass-panel relative max-h-[90vh] overflow-y-auto rounded-3xl"
         >
           <button
             type="button"
             onClick={() => onOpenChange?.(false)}
             aria-label="Cerrar detalle"
-            className="absolute top-4 right-4 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-zinc-300 backdrop-blur-md transition hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="glass-button absolute top-4 right-4 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

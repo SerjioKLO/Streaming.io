@@ -65,10 +65,25 @@ export default function CatalogoCard({ item, index = 0, onSelect }) {
             </div>
           )}
 
+          {showImage && (item.clasificacion || item.anio) && (
+            <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5">
+              {item.clasificacion && (
+                <span className="glass-pill rounded-full px-2 py-0.5 text-[10px] font-semibold text-white drop-shadow-sm">
+                  {item.clasificacion}
+                </span>
+              )}
+              {item.anio && (
+                <span className="glass-pill rounded-full px-2 py-0.5 text-[10px] font-medium text-zinc-100 drop-shadow-sm">
+                  {item.anio}
+                </span>
+              )}
+            </div>
+          )}
+
           {showImage && item.restringido && (
             <div
               title="Restringido para perfil infantil"
-              className="absolute top-2.5 right-2.5 rounded-full border border-white/15 bg-black/75 p-1.5 text-zinc-200 backdrop-blur-sm"
+              className="glass-pill absolute top-2.5 right-2.5 z-10 rounded-full p-1.5 text-white"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             </div>

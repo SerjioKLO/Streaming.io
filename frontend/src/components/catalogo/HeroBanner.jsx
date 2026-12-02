@@ -78,25 +78,25 @@ export default function HeroBanner({ item, onPlay, onSelect }) {
         />
 
         <div className="relative z-10 max-w-2xl space-y-4 p-6 sm:p-10">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium tracking-wide text-zinc-300">
-            <span className="rounded border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] uppercase tracking-wider text-zinc-200">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-zinc-200">
+            <span className="glass-pill rounded-full px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-white">
               {tipoLabel}
             </span>
             {item.anio && <span>{item.anio}</span>}
             {item.clasificacion && (
-              <span className="rounded border border-white/15 px-1.5 py-0.5 text-[11px] text-zinc-200">
+              <span className="glass-pill rounded-full px-2 py-0.5 text-[11px] text-white">
                 {item.clasificacion}
               </span>
             )}
-            {durationText && <span className="text-zinc-300">{durationText}</span>}
+            {durationText && <span className="text-zinc-200">{durationText}</span>}
             {item.nota != null && (
-              <span className="inline-flex items-center gap-1 text-zinc-200">
+              <span className="inline-flex items-center gap-1 text-white">
                 <Star className="h-3.5 w-3.5 fill-white text-white" aria-hidden="true" />
                 {item.nota}
               </span>
             )}
             {item.restringido && (
-              <span className="inline-flex items-center gap-1 rounded border border-white/20 bg-black/60 px-2 py-0.5 text-zinc-300">
+              <span className="glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-zinc-100">
                 <Lock className="h-3 w-3" aria-hidden="true" />
                 Restringido
               </span>
@@ -116,11 +116,21 @@ export default function HeroBanner({ item, onPlay, onSelect }) {
           {generos && <p className="text-xs tracking-wide text-zinc-400">{generos}</p>}
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button variant="primary" size="lg" onClick={() => onPlay?.(item)}>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => onPlay?.(item)}
+              className="rounded-full"
+            >
               <Play className="h-4 w-4 fill-black" aria-hidden="true" />
               Reproducir
             </Button>
-            <Button variant="secondary" size="lg" onClick={() => onSelect?.(item)}>
+            <Button
+              variant="glass"
+              size="lg"
+              onClick={() => onSelect?.(item)}
+              className="rounded-full"
+            >
               <Info className="h-4 w-4" aria-hidden="true" />
               Más información
             </Button>

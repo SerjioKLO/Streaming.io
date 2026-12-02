@@ -1,7 +1,8 @@
 const VARIANT_CLASSES = {
-  primary: 'bg-white text-black hover:bg-white/90 focus-visible:ring-white/50',
+  primary: 'bg-white text-black hover:bg-white/90 active:scale-[0.98] focus-visible:ring-white/50',
   secondary:
-    'border border-white/10 bg-[#141414] text-zinc-100 hover:bg-white/10 focus-visible:ring-white/30',
+    'border border-white/10 bg-[#141414] text-zinc-100 hover:bg-white/10 active:scale-[0.98] focus-visible:ring-white/30',
+  glass: 'glass-button focus-visible:ring-white/50',
   ghost: 'text-zinc-300 hover:bg-white/10 hover:text-white focus-visible:ring-white/30',
 }
 

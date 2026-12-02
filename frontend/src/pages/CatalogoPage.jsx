@@ -165,7 +165,7 @@ export default function CatalogoPage() {
                       className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                         active
                           ? 'bg-white text-black'
-                          : 'border border-white/10 bg-[#141414] text-zinc-400 hover:border-white/20 hover:text-zinc-100'
+                          : 'glass-pill hover:bg-white/15 hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -177,16 +177,17 @@ export default function CatalogoPage() {
               <search className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:w-64">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500"
+                    className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-zinc-400"
                     aria-hidden="true"
                   />
                   <Input
+                    variant="glass"
                     type="search"
                     aria-label="Buscar por título"
                     placeholder="Buscar título..."
                     value={queryInput}
                     onChange={(e) => setQueryInput(e.target.value)}
-                    className="pl-9"
+                    className="pl-10"
                   />
                 </div>
 
@@ -194,11 +195,13 @@ export default function CatalogoPage() {
                   aria-label="Filtrar por género"
                   value={genero}
                   onChange={(e) => setGenero(e.target.value)}
-                  className="h-10 rounded-lg border border-white/10 bg-[#141414] px-3 text-sm text-zinc-200 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/15"
+                  className="glass-pill h-10 cursor-pointer rounded-full px-4 text-sm text-zinc-100 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/20"
                 >
-                  <option value="">Todos los géneros</option>
+                  <option value="" className="bg-[#141414] text-zinc-100">
+                    Todos los géneros
+                  </option>
                   {generos.map((g) => (
-                    <option key={g} value={g}>
+                    <option key={g} value={g} className="bg-[#141414] text-zinc-100">
                       {g}
                     </option>
                   ))}

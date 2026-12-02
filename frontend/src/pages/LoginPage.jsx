@@ -49,7 +49,7 @@ export default function LoginPage() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="w-full max-w-md space-y-6 rounded-2xl border border-white/10 bg-[#141414] p-6 shadow-2xl sm:p-8"
+          className="glass-panel w-full max-w-md space-y-6 rounded-3xl p-6 sm:p-8"
         >
           <div className="space-y-2 text-center">
             <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white text-xl font-bold text-black">
@@ -132,7 +132,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="min-h-11 w-full cursor-pointer rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-11 w-full cursor-pointer rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </button>
@@ -146,14 +146,14 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => fillDemo('user1@mail.com', 'pass1*')}
-                className="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/10 hover:text-white"
+                className="glass-button cursor-pointer rounded-full px-3 py-2 text-xs font-medium"
               >
                 Cuenta Admin
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('user5@mail.com', 'pass5*')}
-                className="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-white/10"
+                className="glass-button cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-amber-200"
               >
                 Cuenta Infantil
               </button>
