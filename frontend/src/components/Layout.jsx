@@ -25,6 +25,8 @@ export default function Layout() {
 
   const triggerId = useId()
 
+  const isCatalogo = location.pathname === '/catalogo'
+
   const nombrePerfil = perfilActivo?.nombre_perfil || 'Perfil'
   const inicial = nombrePerfil.trim().charAt(0).toUpperCase() || 'P'
   const esInfantil = perfilActivo?.es_infantil === '1'
@@ -136,8 +138,8 @@ export default function Layout() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0A0A0A] font-sans text-zinc-100">
-        <header className="sticky top-3 z-50 mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="glass-panel flex h-14 items-center justify-between gap-4 rounded-full px-4 sm:px-5">
+        <header className="pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="glass-panel pointer-events-auto flex h-14 items-center justify-between gap-4 rounded-full px-4 sm:px-5">
             <div className="flex items-center gap-5">
               <NavLink
                 to="/catalogo"
@@ -304,7 +306,13 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <main
+          className={
+            isCatalogo
+              ? 'w-full'
+              : 'mx-auto max-w-7xl px-4 pt-24 pb-10 sm:px-6'
+          }
+        >
           <Outlet />
         </main>
       </div>

@@ -87,7 +87,7 @@ export function DialogHeader({ className = '', children }) {
 
 export function DialogTitle({ id, className = '', children }) {
   return (
-    <h1 id={id} className={`text-2xl font-semibold tracking-tight text-white sm:text-3xl ${className}`}>
+    <h1 id={id} className={`text-2xl font-semibold tracking-tight text-white sm:text-4xl ${className}`}>
       {children}
     </h1>
   )

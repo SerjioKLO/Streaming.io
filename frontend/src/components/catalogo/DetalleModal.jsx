@@ -8,11 +8,13 @@ import {
   Mic,
   Pause,
   Play,
+  RotateCcw,
   Sparkles,
   Star,
   User,
   Volume2,
 } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { apiFetch } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
@@ -245,7 +247,7 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
   return (
     <Dialog open={open} onOpenChange={onOpenChange} ariaLabelledBy={titleId}>
       <DialogContent>
-        <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-zinc-900/90 to-[#141414] p-6 sm:p-8">
+        <div className="relative flex aspect-video min-h-[16rem] max-h-[26rem] w-full flex-col justify-end overflow-hidden border-b border-white/10 bg-gradient-to-b from-zinc-900/90 to-[#141414] p-6 sm:p-8">
           {showBackdrop && (
             <>
               <img
@@ -253,11 +255,15 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                 alt=""
                 fetchPriority="low"
                 onError={() => setImgFailed(true)}
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/75 to-black/50"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/60 to-black/25"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#141414]/85 via-[#141414]/35 to-transparent"
               />
             </>
           )}
@@ -334,27 +340,44 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
           )}
 
           {reproduciendo && (
-            <div className="overflow-hidden rounded-xl border border-white/15 bg-[#0A0A0A]">
-              <div className="relative flex aspect-video flex-col justify-between bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08),transparent_65%)] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="overflow-hidden rounded-2xl border border-white/15 bg-[#0A0A0A] shadow-2xl"
+            >
+              <div className="relative flex aspect-video flex-col justify-between overflow-hidden p-5 sm:p-6">
+                {showBackdrop && (
+                  <img
+                    src={backdropUrl}
+                    alt=""
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-20 blur-2xl"
+                  />
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08),transparent_65%)]"
+                />
+
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-200">
+                  <span className="glass-pill inline-flex items-center gap-1.5 rounded-full border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-emerald-200">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reproducción autorizada · Perfil {perfilActivo?.nombre_perfil}
+                    Reproducción autorizada · {perfilActivo?.nombre_perfil}
                   </span>
                   <div className="flex items-center gap-2">
                     {detalles.calidadMaxima && (
-                      <span className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[11px] text-zinc-200">
+                      <span className="glass-pill rounded-full px-2.5 py-0.5 font-mono text-[11px] text-zinc-100">
                         {detalles.calidadMaxima}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-center">
+                <div className="relative z-10 space-y-1.5 text-center">
                   <p className="text-[11px] font-medium uppercase tracking-widest text-zinc-400">
                     {paused ? 'En pausa' : 'En reproducción'}
                   </p>
-                  <p className="text-lg font-medium text-white sm:text-xl">
+                  <p className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
                     {doc.titulo}
                     {episodioActivo
                       ? ` — Ep. ${episodioActivo.numero}: ${episodioActivo.titulo}`
@@ -367,23 +390,24 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                   )}
                 </div>
 
-                <div className="space-y-2.5">
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
-                    <div
-                      className="h-full rounded-full bg-white transition-all duration-300"
-                      style={{ width: `${progressPct}%` }}
+                <div className="relative z-10 space-y-3">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                    <motion.div
+                      animate={{ width: `${progressPct}%` }}
+                      transition={{ duration: 0.4, ease: 'easeOut' }}
+                      className="h-full rounded-full bg-white"
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => setPaused((p) => !p)}
-                        className="glass-button inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                        className="glass-button inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                       >
                         {paused ? (
                           <>
-                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Play className="h-3.5 w-3.5 fill-white" aria-hidden="true" />
                             Reanudar
                           </>
                         ) : (
@@ -393,19 +417,30 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                           </>
                         )}
                       </button>
-                      <span className="font-mono text-[11px] text-zinc-400">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setElapsedSec(0)
+                          setPaused(false)
+                        }}
+                        aria-label="Reiniciar reproducción"
+                        className="glass-button inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <span className="font-mono text-xs text-zinc-300 tabular-nums">
                         {formatClock(elapsedSec)} / {formatClock(targetSeconds)}
                       </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                    <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs text-zinc-200">
                       <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                       {audioList[0] || 'Audio original'}
                     </span>
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {loadingDetalle ? (

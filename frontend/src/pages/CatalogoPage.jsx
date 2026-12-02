@@ -3,6 +3,7 @@ import { MotionConfig } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../api/client'
 import CatalogoCard from '../components/catalogo/CatalogoCard'
+import ContentRow from '../components/catalogo/ContentRow'
 import DetalleModal from '../components/catalogo/DetalleModal'
 import HeroBanner from '../components/catalogo/HeroBanner'
 import Button from '../components/ui/button'
@@ -110,12 +111,67 @@ export default function CatalogoPage() {
     return items
   }, [fetchState, queryKey, esInfantil, soloAptosInfantil])
 
-  const heroItem = useMemo(() => {
-    if (visibleItems.length === 0) return null
-    return visibleItems.find((item) => !item.restringido) || visibleItems[0]
+  const heroItems = useMemo(() => {
+    if (visibleItems.length === 0) return []
+    const aptos = visibleItems.filter((item) => !item.restringido)
+    const pool = aptos.length > 0 ? aptos : visibleItems
+    return pool.slice(0, 4)
   }, [visibleItems])
 
+  const isFilteredView = Boolean(debouncedQuery || tipo || genero)
   const hasActiveFilters = Boolean(queryInput || tipo || genero || (esInfantil && soloAptosInfantil))
+
+  const carouselRows = useMemo(() => {
+    if (isFilteredView || visibleItems.length === 0) return []
+
+    const rows = []
+    const destacados = [...visibleItems]
+      .sort((a, b) => (Number(b.nota) || 0) - (Number(a.nota) || 0))
+      .slice(0, 12)
+    if (destacados.length > 0) {
+      rows.push({ key: 'destacados', title: 'Destacados', items: destacados })
+    }
+
+    const peliculas = visibleItems.filter((i) => i.tipo === 'pelicula')
+    if (peliculas.length > 0) {
+      rows.push({ key: 'peliculas', title: 'Películas', items: peliculas })
+    }
+
+    const series = visibleItems.filter((i) => i.tipo === 'serie')
+    if (series.length > 0) {
+      rows.push({ key: 'series', title: 'Series', items: series })
+    }
+
+    const documentales = visibleItems.filter((i) => i.tipo === 'documental')
+    if (documentales.length > 0) {
+      rows.push({ key: 'documentales', title: 'Documentales', items: documentales })
+    }
+
+    const cortos = visibleItems.filter((i) => i.tipo === 'cortometraje')
+    if (cortos.length > 0) {
+      rows.push({ key: 'cortometrajes', title: 'Cortometrajes', items: cortos })
+    }
+
+    // Agrega hasta 2 filas dinámicas por género popular si tienen al menos 3 títulos
+    const genreCounts = new Map()
+    for (const item of visibleItems) {
+      if (!Array.isArray(item.generos)) continue
+      for (const g of item.generos) {
+        if (!genreCounts.has(g)) genreCounts.set(g, [])
+        genreCounts.get(g).push(item)
+      }
+    }
+    const topGenres = Array.from(genreCounts.entries())
+      .filter(([, list]) => list.length >= 3)
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 2)
+
+    for (const [genreName, list] of topGenres) {
+      rows.push({ key: `genero-${genreName}`, title: genreName, items: list })
+    }
+
+    return rows
+  }, [isFilteredView, visibleItems])
 
   const resetFilters = () => {
     setQueryInput('')
@@ -134,19 +190,20 @@ export default function CatalogoPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="-mx-4 -my-6 min-h-[calc(100vh-3.75rem)] bg-[#0A0A0A] px-4 py-8 font-sans text-zinc-100 sm:-mx-6 sm:px-6">
+      <div className="min-h-screen w-full overflow-x-clip bg-[#0A0A0A] pb-16 font-sans text-zinc-100">
         <h1 className="sr-only">Catálogo de Streamio</h1>
 
-        <div className="mx-auto max-w-7xl space-y-8">
-          {heroItem && (
-            <HeroBanner
-              key={heroItem.mongoId || String(heroItem.id)}
-              item={heroItem}
-              onPlay={(item) => openModal(item, true)}
-              onSelect={(item) => openModal(item, false)}
-            />
-          )}
+        {heroItems.length > 0 ? (
+          <HeroBanner
+            items={heroItems}
+            onPlay={(item) => openModal(item, true)}
+            onSelect={(item) => openModal(item, false)}
+          />
+        ) : (
+          <div className="h-24" aria-hidden="true" />
+        )}
 
+        <div className="relative z-10 mx-auto -mt-6 max-w-7xl space-y-12 px-4 sm:px-6">
           <section aria-label="Filtros del catálogo" className="space-y-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div
@@ -210,15 +267,15 @@ export default function CatalogoPage() {
             </div>
 
             {esInfantil && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#141414] px-4 py-2.5 text-xs text-zinc-300">
+              <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs text-zinc-200">
                 <div className="flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-zinc-200" aria-hidden="true" />
+                  <Shield className="h-4 w-4 text-white" aria-hidden="true" />
                   <span>
                     <strong className="font-medium text-white">Modo Infantil activo</strong> — Se
                     aplicará control parental (clasificación L y 7+) al reproducir en este perfil.
                   </span>
                 </div>
-                <label className="flex cursor-pointer items-center gap-2 text-zinc-300">
+                <label className="flex cursor-pointer items-center gap-2 text-zinc-200">
                   <input
                     type="checkbox"
                     checked={soloAptosInfantil}
@@ -232,51 +289,67 @@ export default function CatalogoPage() {
           </section>
 
           {loading ? (
-            <div
-              aria-busy="true"
-              className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-            >
-              {Array.from({ length: 12 }).map((_, idx) => (
-                <div key={idx} className="space-y-2">
-                  <div className="aspect-[2/3] animate-pulse rounded-xl border border-white/5 bg-[#141414]" />
-                  <div className="h-3.5 w-3/4 animate-pulse rounded bg-white/10" />
-                  <div className="h-3 w-1/2 animate-pulse rounded bg-white/5" />
+            <div className="space-y-12" aria-busy="true">
+              {Array.from({ length: 2 }).map((_, rowIdx) => (
+                <div key={rowIdx} className="space-y-4">
+                  <div className="h-6 w-40 animate-pulse rounded-lg bg-white/10" />
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+                    {Array.from({ length: 6 }).map((__, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <div className="aspect-[2/3] animate-pulse rounded-2xl border border-white/5 bg-[#141414]" />
+                        <div className="h-3.5 w-3/4 animate-pulse rounded bg-white/10" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
           ) : error ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-500/30 bg-red-950/30 p-6 text-sm text-red-200"
+              className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-sm text-red-400"
             >
               {error}
             </div>
           ) : visibleItems.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#141414] p-12 text-center">
-              <p className="text-base font-medium text-zinc-200">
+            <div className="glass-panel rounded-3xl p-12 text-center">
+              <p className="text-base font-medium text-white">
                 No se encontraron títulos con los filtros actuales
               </p>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-400">
                 Prueba limpiando el buscador o seleccionando otra categoría.
               </p>
               {hasActiveFilters && (
                 <div className="mt-5">
-                  <Button variant="secondary" size="sm" onClick={resetFilters}>
+                  <Button
+                    variant="glass"
+                    size="sm"
+                    onClick={resetFilters}
+                    className="rounded-full"
+                  >
                     Limpiar filtros
                   </Button>
                 </div>
               )}
             </div>
-          ) : (
-            <section aria-label="Resultados del catálogo" className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-zinc-500">
-                <span>
-                  {visibleItems.length}{' '}
-                  {visibleItems.length === 1 ? 'título disponible' : 'títulos disponibles'}
-                </span>
+          ) : isFilteredView ? (
+            <section aria-label="Resultados filtrados" className="space-y-5">
+              <div className="flex items-center justify-between text-xs text-zinc-400">
+                <h2 className="text-xl font-semibold tracking-tight text-white">
+                  Resultados ({visibleItems.length})
+                </h2>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="glass-pill cursor-pointer rounded-full px-3 py-1 text-xs font-medium hover:bg-white/15 hover:text-white"
+                  >
+                    Limpiar filtros
+                  </button>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {visibleItems.map((item, idx) => (
                   <CatalogoCard
                     key={item.mongoId || String(item.id)}
@@ -287,6 +360,17 @@ export default function CatalogoPage() {
                 ))}
               </div>
             </section>
+          ) : (
+            <div className="space-y-12">
+              {carouselRows.map((row) => (
+                <ContentRow
+                  key={row.key}
+                  title={row.title}
+                  items={row.items}
+                  onSelect={(selected) => openModal(selected, false)}
+                />
+              ))}
+            </div>
           )}
         </div>
 

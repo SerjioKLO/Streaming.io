@@ -294,8 +294,8 @@ export default function AdminPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="-mx-4 -my-6 min-h-[calc(100vh-3.75rem)] bg-[#0A0A0A] px-4 py-8 font-sans text-zinc-100 sm:-mx-6 sm:px-6">
-        <div className="mx-auto max-w-7xl space-y-8">
+      <div className="w-full font-sans text-zinc-100">
+        <div className="space-y-8">
           <header className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1.5">
               <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest text-zinc-400">
