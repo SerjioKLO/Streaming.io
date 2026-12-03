@@ -139,8 +139,8 @@ export default function Layout() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0A0A0A] font-sans text-zinc-100">
         <header className="pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="glass-panel pointer-events-auto flex h-14 items-center justify-between gap-4 rounded-full px-4 sm:px-5">
-            <div className="flex items-center gap-5">
+          <div className="flex h-14 items-center justify-between gap-4 bg-transparent px-2 sm:px-3">
+            <div className="pointer-events-auto flex items-center gap-5">
               <NavLink
                 to="/catalogo"
                 className="flex items-center gap-2.5 rounded-full py-1 pr-2 text-base font-semibold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:text-lg"
@@ -167,7 +167,7 @@ export default function Layout() {
               </nav>
             </div>
 
-            <div ref={containerRef} className="relative">
+            <div ref={containerRef} className="pointer-events-auto relative">
               <button
                 ref={triggerRef}
                 id={triggerId}
