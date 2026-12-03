@@ -68,7 +68,7 @@ export default function CatalogoCard({ item, index = 0, onSelect, className = ''
 
           {/* Badges flotantes sobre la imagen (clasificación / año / restricción) */}
           <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-10 flex items-start justify-between gap-1.5">
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
               {item.clasificacion && (
                 <span className="glass-pill rounded-full px-2 py-0.5 text-[10px] font-semibold text-white">
                   {item.clasificacion}
@@ -84,7 +84,7 @@ export default function CatalogoCard({ item, index = 0, onSelect, className = ''
             {item.restringido && (
               <span
                 title="Restringido para perfil infantil"
-                className="glass-pill shrink-0 rounded-full p-1.5 text-white"
+                className="glass-pill shrink-0 rounded-full p-1.5 text-white opacity-70 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
               >
                 <Lock className="h-3 w-3" aria-hidden="true" />
               </span>

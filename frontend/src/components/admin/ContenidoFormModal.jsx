@@ -530,10 +530,10 @@ export default function ContenidoFormModal({ open, onOpenChange, item, onSaved }
                     </span>
                     <Button
                       type="button"
-                      variant="secondary"
+                      variant="ghost"
                       size="sm"
                       onClick={addSeason}
-                      className="bg-white/5 hover:bg-white/10"
+                      className="rounded-full"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       Agregar temporada
@@ -564,10 +564,10 @@ export default function ContenidoFormModal({ open, onOpenChange, item, onSaved }
                           <div className="flex items-center gap-2">
                             <Button
                               type="button"
-                              variant="secondary"
+                              variant="ghost"
                               size="sm"
                               onClick={() => addEpisode(sIdx)}
-                              className="h-7 bg-white/5 px-2.5 text-xs hover:bg-white/10"
+                              className="h-7 rounded-full px-2.5 text-xs"
                             >
                               <Plus className="h-3 w-3" aria-hidden="true" />
                               Episodio
@@ -577,7 +577,7 @@ export default function ContenidoFormModal({ open, onOpenChange, item, onSaved }
                                 type="button"
                                 onClick={() => removeSeason(sIdx)}
                                 aria-label={`Eliminar temporada ${temp.temporada}`}
-                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-red-500/20 bg-red-500/10 text-red-400 transition hover:bg-red-500/20"
+                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-red-500/20 bg-red-500/10 text-red-400 transition hover:bg-red-500/20 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -625,7 +625,7 @@ export default function ContenidoFormModal({ open, onOpenChange, item, onSaved }
                                     type="button"
                                     onClick={() => removeEpisode(sIdx, eIdx)}
                                     aria-label={`Eliminar episodio ${ep.num}`}
-                                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400"
+                                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                   </button>
@@ -787,10 +787,10 @@ export default function ContenidoFormModal({ open, onOpenChange, item, onSaved }
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/10 pt-4">
               <Button
                 type="button"
-                variant="secondary"
+                variant="ghost"
                 size="md"
                 onClick={() => onOpenChange(false)}
-                className="bg-white/5 hover:bg-white/10"
+                className="rounded-full"
               >
                 Cancelar
               </Button>

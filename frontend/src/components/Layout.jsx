@@ -155,10 +155,10 @@ export default function Layout() {
                 <NavLink
                   to="/catalogo"
                   className={({ isActive }) =>
-                    `rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                    `rounded-full px-3.5 py-1.5 text-sm font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                       isActive
-                        ? 'glass-pill text-white'
-                        : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                        ? 'glass-pill bg-white/15 text-white border-white/20'
+                        : 'glass-ghost'
                     }`
                   }
                 >
@@ -179,10 +179,10 @@ export default function Layout() {
                   setOpenPath((prev) => (prev === location.pathname ? null : location.pathname))
                 }}
                 onKeyDown={handleTriggerKeyDown}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-full px-2 py-1 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-full px-2 py-1 text-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                   menuOpen
                     ? 'glass-button text-white'
-                    : 'glass-pill hover:bg-white/15 hover:text-white'
+                    : 'glass-ghost'
                 }`}
               >
                 <span
@@ -244,18 +244,18 @@ export default function Layout() {
                         type="button"
                         role="menuitem"
                         onClick={() => goTo('/perfiles')}
-                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 transition hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none"
+                        className="glass-ghost flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm focus:bg-white/12 focus:text-white"
                       >
-                        <Users className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                        <Users className="h-4 w-4 text-current opacity-75" aria-hidden="true" />
                         <span>Cambiar perfil</span>
                       </button>
                       <button
                         type="button"
                         role="menuitem"
                         onClick={() => goTo('/cuenta')}
-                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 transition hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none"
+                        className="glass-ghost flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm focus:bg-white/12 focus:text-white"
                       >
-                        <CreditCard className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                        <CreditCard className="h-4 w-4 text-current opacity-75" aria-hidden="true" />
                         <span>Mi cuenta y plan</span>
                       </button>
                     </div>
@@ -267,9 +267,9 @@ export default function Layout() {
                         type="button"
                         role="menuitem"
                         onClick={() => goTo('/reportes')}
-                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 transition hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none"
+                        className="glass-ghost flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm focus:bg-white/12 focus:text-white"
                       >
-                        <BarChart3 className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                        <BarChart3 className="h-4 w-4 text-current opacity-75" aria-hidden="true" />
                         <span>Actividad y estadísticas</span>
                       </button>
 
@@ -278,9 +278,9 @@ export default function Layout() {
                           type="button"
                           role="menuitem"
                           onClick={() => goTo('/admin')}
-                          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 transition hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white focus:outline-none"
+                          className="glass-ghost flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm focus:bg-white/12 focus:text-white"
                         >
-                          <ShieldCheck className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                          <ShieldCheck className="h-4 w-4 text-current opacity-75" aria-hidden="true" />
                           <span>Administración</span>
                         </button>
                       )}
@@ -293,7 +293,7 @@ export default function Layout() {
                         type="button"
                         role="menuitem"
                         onClick={handleLogout}
-                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-400 transition hover:bg-red-500/10 focus:bg-red-500/10 focus:outline-none"
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-left text-sm font-medium text-red-400 transition-all duration-250 ease-out hover:border-red-500/20 hover:bg-red-500/10 focus:bg-red-500/10 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 active:scale-[0.97]"
                       >
                         <LogOut className="h-4 w-4" aria-hidden="true" />
                         <span>Cerrar sesión</span>

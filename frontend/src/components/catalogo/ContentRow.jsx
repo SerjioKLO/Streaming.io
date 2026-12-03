@@ -86,14 +86,14 @@ export default function ContentRow({ title, items = [], onSelect }) {
           <span className="text-xs font-medium text-zinc-500">{items.length}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 opacity-0 transition-opacity duration-300 group-hover/row:opacity-100 group-focus-within/row:opacity-100">
           <button
             ref={prevBtnRef}
             type="button"
             disabled={!canScrollLeft}
             onClick={() => scrollByViewport(-1)}
             aria-label={`Desplazar ${title} hacia la izquierda`}
-            className="glass-button inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full disabled:pointer-events-none disabled:opacity-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="glass-button inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full disabled:pointer-events-none disabled:opacity-25 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -103,7 +103,7 @@ export default function ContentRow({ title, items = [], onSelect }) {
             disabled={!canScrollRight}
             onClick={() => scrollByViewport(1)}
             aria-label={`Desplazar ${title} hacia la derecha`}
-            className="glass-button inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full disabled:pointer-events-none disabled:opacity-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="glass-button inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full disabled:pointer-events-none disabled:opacity-25 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>

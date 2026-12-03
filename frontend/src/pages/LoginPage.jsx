@@ -118,7 +118,7 @@ export default function LoginPage() {
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-pressed={showPassword}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-zinc-400 transition hover:text-white"
+                  className="glass-ghost absolute inset-y-1 right-1 flex cursor-pointer items-center rounded-lg px-2.5 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -146,14 +146,14 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => fillDemo('user1@mail.com', 'pass1*')}
-                className="glass-button cursor-pointer rounded-full px-3 py-2 text-xs font-medium"
+                className="glass-ghost cursor-pointer rounded-full px-3 py-2 text-xs font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 Cuenta Admin
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('user5@mail.com', 'pass5*')}
-                className="glass-button cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-amber-200"
+                className="glass-ghost cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-amber-200/80 hover:text-amber-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 Cuenta Infantil
               </button>

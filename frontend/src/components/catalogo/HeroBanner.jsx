@@ -73,7 +73,7 @@ export default function HeroBanner({ items = [], item = null, onPlay, onSelect }
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative w-full overflow-hidden bg-[#0A0A0A]"
+      className="group relative w-full overflow-hidden bg-[#0A0A0A]"
     >
       {/* Resplandor ambiental contenido y difuminado hacia #0A0A0A sin cortes */}
       {showImage && (
@@ -193,7 +193,7 @@ export default function HeroBanner({ items = [], item = null, onPlay, onSelect }
                   Reproducir
                 </Button>
                 <Button
-                  variant="glass"
+                  variant="ghost"
                   size="lg"
                   onClick={() => onSelect?.(current)}
                   className="rounded-full"
@@ -208,7 +208,7 @@ export default function HeroBanner({ items = [], item = null, onPlay, onSelect }
           {featured.length > 1 && (
             <nav
               aria-label="Seleccionar título destacado"
-              className="glass-pill flex items-center gap-1 self-start rounded-full px-3 py-1.5 lg:self-end"
+              className="glass-button flex items-center gap-1 self-start rounded-full px-3 py-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 lg:self-end"
             >
               {featured.map((feat, idx) => {
                 const isSelected = idx === safeIndex
@@ -219,7 +219,7 @@ export default function HeroBanner({ items = [], item = null, onPlay, onSelect }
                     aria-label={`Destacado ${idx + 1} de ${featured.length}: ${feat.titulo}`}
                     aria-current={isSelected ? 'true' : undefined}
                     onClick={() => setActiveIndex(idx)}
-                    className="flex min-h-6 cursor-pointer items-center justify-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
+                    className="flex min-h-6 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
                     <span
                       className={`block h-1.5 rounded-full transition-all duration-300 ${

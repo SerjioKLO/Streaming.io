@@ -8,7 +8,6 @@ import {
   PlayCircle,
   Plus,
   RefreshCw,
-  Search,
   ShieldCheck,
   Trash2,
   Unlock,
@@ -20,7 +19,7 @@ import { apiFetch } from '../api/client'
 import ContenidoFormModal from '../components/admin/ContenidoFormModal'
 import Button from '../components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/Dialog'
-import Input from '../components/ui/Input'
+import { SearchInput } from '../components/ui/Input'
 import {
   Table,
   TableBody,
@@ -312,11 +311,11 @@ export default function AdminPage() {
             </div>
 
             <Button
-              variant="secondary"
+              variant="ghost"
               size="md"
               disabled={refreshingAny}
               onClick={triggerRefresh}
-              className="self-start bg-white/5 hover:bg-white/10 sm:self-auto"
+              className="self-start rounded-full sm:self-auto"
             >
               <RefreshCw
                 className={`h-4 w-4 ${refreshingAny ? 'animate-spin' : ''}`}
@@ -455,20 +454,14 @@ export default function AdminPage() {
                   </div>
 
                   <search className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="relative w-full sm:w-60">
-                      <Search
-                        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500"
-                        aria-hidden="true"
-                      />
-                      <Input
-                        type="search"
-                        aria-label="Buscar por correo o perfil"
-                        placeholder="Filtrar correo o perfil..."
-                        value={cuentasQuery}
-                        onChange={(e) => setCuentasQuery(e.target.value)}
-                        className="h-9 bg-[#0A0A0A] pl-9"
-                      />
-                    </div>
+                    <SearchInput
+                      aria-label="Buscar por correo o perfil"
+                      placeholder="Filtrar correo o perfil..."
+                      value={cuentasQuery}
+                      onChange={(e) => setCuentasQuery(e.target.value)}
+                      onClear={() => setCuentasQuery('')}
+                      className="h-9 sm:w-60"
+                    />
 
                     <select
                       aria-label="Filtrar por plan de suscripción"
@@ -478,10 +471,14 @@ export default function AdminPage() {
                         setCuentasState((prev) => ({ ...prev, loading: true, error: '' }))
                         setPlanFiltro(e.target.value)
                       }}
-                      className="h-9 rounded-lg border border-white/10 bg-[#0A0A0A] px-3 text-sm text-zinc-100 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/15"
+                      className={`h-9 cursor-pointer rounded-full px-3.5 text-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                        planFiltro
+                          ? 'glass-pill bg-white/15 text-white border-white/20'
+                          : 'glass-ghost'
+                      }`}
                     >
                       {PLAN_OPTIONS.map((opt) => (
-                        <option key={opt.value || 'all'} value={opt.value}>
+                        <option key={opt.value || 'all'} value={opt.value} className="bg-[#141414] text-zinc-100">
                           {opt.label}
                         </option>
                       ))}
@@ -561,33 +558,31 @@ export default function AdminPage() {
               <TabsContent value="catalogo" className="space-y-6">
                 <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#141414] p-5 lg:flex-row lg:items-center lg:justify-between">
                   <search className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="relative w-full sm:w-72">
-                      <Search
-                        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500"
-                        aria-hidden="true"
-                      />
-                      <Input
-                        type="search"
-                        aria-label="Buscar título en catálogo"
-                        placeholder="Buscar título o productora..."
-                        value={catalogoQuery}
-                        onChange={(e) => setCatalogoQuery(e.target.value)}
-                        className="h-9 bg-[#0A0A0A] pl-9"
-                      />
-                    </div>
+                    <SearchInput
+                      aria-label="Buscar título en catálogo"
+                      placeholder="Buscar título o productora..."
+                      value={catalogoQuery}
+                      onChange={(e) => setCatalogoQuery(e.target.value)}
+                      onClear={() => setCatalogoQuery('')}
+                      className="h-9 sm:w-72"
+                    />
 
                     <select
                       aria-label="Filtrar por tipo de contenido"
                       name="tipo"
                       value={catalogoTipo}
                       onChange={(e) => setCatalogoTipo(e.target.value)}
-                      className="h-9 rounded-lg border border-white/10 bg-[#0A0A0A] px-3 text-sm text-zinc-100 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/15"
+                      className={`h-9 cursor-pointer rounded-full px-3.5 text-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                        catalogoTipo
+                          ? 'glass-pill bg-white/15 text-white border-white/20'
+                          : 'glass-ghost'
+                      }`}
                     >
-                      <option value="">Todos los tipos</option>
-                      <option value="pelicula">Películas</option>
-                      <option value="serie">Series</option>
-                      <option value="documental">Documentales</option>
-                      <option value="cortometraje">Cortometrajes</option>
+                      <option value="" className="bg-[#141414] text-zinc-100">Todos los tipos</option>
+                      <option value="pelicula" className="bg-[#141414] text-zinc-100">Películas</option>
+                      <option value="serie" className="bg-[#141414] text-zinc-100">Series</option>
+                      <option value="documental" className="bg-[#141414] text-zinc-100">Documentales</option>
+                      <option value="cortometraje" className="bg-[#141414] text-zinc-100">Cortometrajes</option>
                     </select>
                   </search>
 
@@ -680,12 +675,12 @@ export default function AdminPage() {
                             <TableCell className="text-right">
                               <div className="inline-flex items-center justify-end gap-2">
                                 <Button
-                                  variant="secondary"
+                                  variant="ghost"
                                   size="sm"
                                   disabled={!item.mongoId}
                                   onClick={() => openEditModal(item)}
                                   aria-label={`Editar ${item.titulo}`}
-                                  className="h-8 bg-white/5 px-2.5 text-xs hover:bg-white/10"
+                                  className="h-8 rounded-full px-2.5 text-xs"
                                 >
                                   <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                                   Editar
@@ -695,7 +690,7 @@ export default function AdminPage() {
                                   disabled={!item.mongoId}
                                   onClick={() => setDeleteTarget(item)}
                                   aria-label={`Eliminar ${item.titulo}`}
-                                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-2.5 text-xs font-medium text-red-400 transition hover:bg-red-500/20 disabled:pointer-events-none disabled:opacity-40"
+                                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-2.5 text-xs font-medium text-red-400 transition hover:bg-red-500/20 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:pointer-events-none disabled:opacity-40"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                   Eliminar
@@ -722,11 +717,11 @@ export default function AdminPage() {
                   </div>
 
                   <Button
-                    variant="secondary"
+                    variant="ghost"
                     size="sm"
                     disabled={auditoriaState.loading}
                     onClick={triggerRefresh}
-                    className="self-start bg-white/5 hover:bg-white/10 sm:self-auto"
+                    className="self-start rounded-full sm:self-auto"
                   >
                     <RefreshCw
                       className={`h-3.5 w-3.5 ${auditoriaState.loading ? 'animate-spin' : ''}`}
@@ -832,11 +827,11 @@ export default function AdminPage() {
               <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   size="md"
                   autoFocus
                   onClick={() => setUnlockModalOpen(false)}
-                  className="bg-white/5 hover:bg-white/10"
+                  className="rounded-full"
                 >
                   Cancelar
                 </Button>
@@ -878,11 +873,11 @@ export default function AdminPage() {
               <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   size="md"
                   autoFocus
                   onClick={() => setDeleteTarget(null)}
-                  className="bg-white/5 hover:bg-white/10"
+                  className="rounded-full"
                 >
                   Cancelar
                 </Button>
@@ -890,7 +885,7 @@ export default function AdminPage() {
                   type="button"
                   disabled={deleting}
                   onClick={handleConfirmDelete}
-                  className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-4 text-sm font-medium text-red-400 transition hover:bg-red-500/20 disabled:pointer-events-none disabled:opacity-50"
+                  className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-4 text-sm font-medium text-red-400 transition hover:bg-red-500/20 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:pointer-events-none disabled:opacity-50"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                   {deleting ? 'Eliminando...' : 'Eliminar definitivamente'}

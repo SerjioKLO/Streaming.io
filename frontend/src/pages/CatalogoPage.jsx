@@ -1,4 +1,4 @@
-import { Search, Shield } from 'lucide-react'
+import { Shield } from 'lucide-react'
 import { MotionConfig } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../api/client'
@@ -7,7 +7,7 @@ import ContentRow from '../components/catalogo/ContentRow'
 import DetalleModal from '../components/catalogo/DetalleModal'
 import HeroBanner from '../components/catalogo/HeroBanner'
 import Button from '../components/ui/button'
-import Input from '../components/ui/Input'
+import { SearchInput } from '../components/ui/Input'
 import { useAuth } from '../context/AuthContext'
 
 const TIPO_TABS = [
@@ -219,10 +219,10 @@ export default function CatalogoPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setTipo(tab.value)}
-                      className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                      className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                         active
-                          ? 'bg-white text-black'
-                          : 'glass-pill hover:bg-white/15 hover:text-white'
+                          ? 'glass-pill bg-white/15 text-white border-white/20'
+                          : 'glass-ghost'
                       }`}
                     >
                       {tab.label}
@@ -232,27 +232,24 @@ export default function CatalogoPage() {
               </div>
 
               <search className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative w-full sm:w-64">
-                  <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    variant="glass"
-                    type="search"
-                    aria-label="Buscar por título"
-                    placeholder="Buscar título..."
-                    value={queryInput}
-                    onChange={(e) => setQueryInput(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
+                <SearchInput
+                  aria-label="Buscar por título"
+                  placeholder="Buscar título..."
+                  value={queryInput}
+                  onChange={(e) => setQueryInput(e.target.value)}
+                  onClear={() => setQueryInput('')}
+                  className="sm:w-64"
+                />
 
                 <select
                   aria-label="Filtrar por género"
                   value={genero}
                   onChange={(e) => setGenero(e.target.value)}
-                  className="glass-pill h-10 cursor-pointer rounded-full px-4 text-sm text-zinc-100 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/20"
+                  className={`h-10 cursor-pointer rounded-full px-4 text-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                    genero
+                      ? 'glass-pill bg-white/15 text-white border-white/20'
+                      : 'glass-ghost'
+                  }`}
                 >
                   <option value="" className="bg-[#141414] text-zinc-100">
                     Todos los géneros
@@ -322,7 +319,7 @@ export default function CatalogoPage() {
               {hasActiveFilters && (
                 <div className="mt-5">
                   <Button
-                    variant="glass"
+                    variant="ghost"
                     size="sm"
                     onClick={resetFilters}
                     className="rounded-full"
@@ -342,7 +339,7 @@ export default function CatalogoPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="glass-pill cursor-pointer rounded-full px-3 py-1 text-xs font-medium hover:bg-white/15 hover:text-white"
+                    className="glass-ghost cursor-pointer rounded-full px-3 py-1 text-xs font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
                     Limpiar filtros
                   </button>

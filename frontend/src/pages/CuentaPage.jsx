@@ -210,10 +210,10 @@ export default function CuentaPage() {
             </div>
 
             <Button
-              variant="secondary"
+              variant="ghost"
               size="md"
               onClick={() => navigate('/perfiles')}
-              className="self-start bg-white/5 hover:bg-white/10 sm:self-auto"
+              className="self-start rounded-full sm:self-auto"
             >
               <Users className="h-4 w-4" aria-hidden="true" />
               Cambiar de perfil
@@ -379,10 +379,10 @@ export default function CuentaPage() {
                         type="button"
                         disabled={calculandoDescuento}
                         onClick={() => handlePresetDescuento(pct)}
-                        className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                           active
-                            ? 'bg-white text-black'
-                            : 'border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
+                            ? 'glass-pill bg-white/15 text-white border-white/20'
+                            : 'glass-ghost'
                         }`}
                       >
                         {pct}%
@@ -539,13 +539,13 @@ export default function CuentaPage() {
                           </span>
                         ) : (
                           <Button
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
                             onClick={() => {
                               seleccionarPerfil(perfil)
                               notify(`Perfil cambiado a "${perfil.nombre_perfil}"`, 'ok')
                             }}
-                            className="h-7 bg-white/5 px-2.5 text-xs hover:bg-white/10"
+                            className="h-7 rounded-full px-2.5 text-xs"
                           >
                             Usar perfil
                           </Button>
@@ -628,10 +628,10 @@ export default function CuentaPage() {
                 <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="ghost"
                     size="md"
                     onClick={() => setModalOpen(false)}
-                    className="bg-white/5 hover:bg-white/10"
+                    className="rounded-full"
                   >
                     Cancelar
                   </Button>

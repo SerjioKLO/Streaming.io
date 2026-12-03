@@ -216,6 +216,10 @@ dialog::backdrop {
     box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
   }
 
+  .glass-ghost {
+    @apply bg-transparent border border-transparent text-white/65 transition-all duration-250 ease-out active:scale-[0.97] hover:bg-white/12 hover:backdrop-blur-xl hover:backdrop-saturate-150 hover:border-white/20 hover:text-white hover:shadow-[0_4px_20px_rgba(0,0,0,0.25),inset_0_1px_0_0_rgba(255,255,255,0.25)] focus-visible:bg-white/12 focus-visible:backdrop-blur-xl focus-visible:backdrop-saturate-150 focus-visible:border-white/20 focus-visible:text-white focus-visible:shadow-[0_4px_20px_rgba(0,0,0,0.25),inset_0_1px_0_0_rgba(255,255,255,0.25)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50;
+  }
+
   @media (prefers-reduced-transparency: reduce) {
     .scrollbar-none {
     scrollbar-width: none;
@@ -238,6 +242,12 @@ dialog::backdrop {
 
     .glass-pill {
       background-color: rgba(34, 34, 38, 0.92);
+      backdrop-filter: none;
+    }
+
+    .glass-ghost:hover,
+    .glass-ghost:focus-visible {
+      background-color: rgba(42, 42, 46, 0.94);
       backdrop-filter: none;
     }
   }

@@ -40,7 +40,7 @@ export function TabsList({ label, className = '', children }) {
       role="tablist"
       aria-label={label}
       onKeyDown={handleKeyDown}
-      className={`flex items-center gap-1 overflow-x-auto border-b border-white/10 ${className}`}
+      className={`flex items-center gap-1.5 overflow-x-auto border-b border-white/10 pb-3 ${className}`}
     >
       {children}
     </div>
@@ -60,17 +60,13 @@ export function TabsTrigger({ value, className = '', children }) {
       aria-selected={selected}
       tabIndex={selected ? 0 : -1}
       onClick={() => ctx?.onValueChange?.(value)}
-      className={`relative shrink-0 cursor-pointer whitespace-nowrap px-4 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
-        selected ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+      className={`relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+        selected
+          ? 'glass-pill bg-white/15 text-white border-white/20'
+          : 'glass-ghost'
       } ${className}`}
     >
       {children}
-      {selected && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-white"
-        />
-      )}
     </button>
   )
 }

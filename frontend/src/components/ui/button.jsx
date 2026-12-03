@@ -3,7 +3,7 @@ const VARIANT_CLASSES = {
   secondary:
     'border border-white/10 bg-[#141414] text-zinc-100 hover:bg-white/10 active:scale-[0.98] focus-visible:ring-white/30',
   glass: 'glass-button focus-visible:ring-white/50',
-  ghost: 'text-zinc-300 hover:bg-white/10 hover:text-white focus-visible:ring-white/30',
+  ghost: 'glass-ghost focus-visible:opacity-100 focus-visible:ring-white/50',
 }
 
 const SIZE_CLASSES = {
@@ -26,7 +26,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 ${variantCls} ${sizeCls} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 ${variantCls} ${sizeCls} ${className}`}
       {...props}
     >
       {children}

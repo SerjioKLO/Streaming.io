@@ -66,7 +66,7 @@ export function Dialog({ open, onOpenChange, ariaLabelledBy, ariaLabel, children
             type="button"
             onClick={() => onOpenChange?.(false)}
             aria-label="Cerrar detalle"
-            className="glass-button absolute top-4 right-4 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="glass-ghost absolute top-4 right-4 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

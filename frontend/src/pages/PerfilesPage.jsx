@@ -162,7 +162,7 @@ export default function PerfilesPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="glass-button inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-medium sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            className="glass-ghost inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-medium sm:text-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span>Cerrar sesión</span>
@@ -363,7 +363,7 @@ export default function PerfilesPage() {
                 <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                   <Button
                     type="button"
-                    variant="glass"
+                    variant="ghost"
                     size="md"
                     onClick={() => setModalOpen(false)}
                     className="rounded-full"

@@ -238,11 +238,11 @@ export default function ReportesPage() {
             </div>
 
             <Button
-              variant="secondary"
+              variant="ghost"
               size="md"
               disabled={refreshingAny}
               onClick={handleRefreshAll}
-              className="self-start bg-white/5 hover:bg-white/10 sm:self-auto"
+              className="self-start rounded-full sm:self-auto"
             >
               <RefreshCw
                 className={`h-4 w-4 ${refreshingAny ? 'animate-spin' : ''}`}

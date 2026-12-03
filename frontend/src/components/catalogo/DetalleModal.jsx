@@ -403,11 +403,11 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                       <button
                         type="button"
                         onClick={() => setPaused((p) => !p)}
-                        className="glass-button inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                        className="glass-ghost inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                       >
                         {paused ? (
                           <>
-                            <Play className="h-3.5 w-3.5 fill-white" aria-hidden="true" />
+                            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                             Reanudar
                           </>
                         ) : (
@@ -424,7 +424,7 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                           setPaused(false)
                         }}
                         aria-label="Reiniciar reproducción"
-                        className="glass-button inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                        className="glass-ghost inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -496,10 +496,10 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => setTemporadaIdx(idx)}
-                            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
+                            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
                               isSelected
-                                ? 'bg-white text-black'
-                                : 'glass-pill hover:bg-white/15 hover:text-white'
+                                ? 'glass-pill bg-white/15 text-white border-white/20'
+                                : 'glass-ghost'
                             }`}
                           >
                             Temporada {temp.numero ?? idx + 1}
@@ -532,7 +532,7 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
                               <span className="text-xs text-zinc-400">{ep.duracionMin} min</span>
                             )}
                             <Button
-                              variant="glass"
+                              variant="ghost"
                               size="sm"
                               disabled={playingRequest}
                               onClick={() => playTitle(ep)}
