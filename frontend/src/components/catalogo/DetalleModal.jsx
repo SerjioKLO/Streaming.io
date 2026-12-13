@@ -18,6 +18,7 @@ import { motion } from 'motion/react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { apiFetch } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
+import { esAptoInfantil } from '../../lib/utils'
 import Button from '../ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/Dialog'
 
@@ -143,6 +144,15 @@ export default function DetalleModal({ item, open, autoPlay = false, onOpenChang
   const playTitle = async (episodio = null) => {
     if (!perfilActivo?.id_perfil || !session?.token) return
     setPlayError('')
+
+    if (perfilActivo?.es_infantil === '1' && !esAptoInfantil(doc)) {
+      const msg = `Control parental: este perfil infantil no puede reproducir contenido con clasificación ${doc.clasificacion || 'restringida'}.`
+      setReproduciendo(false)
+      setPlayError(msg)
+      notify(msg, 'bad')
+      return
+    }
+
     setPlayingRequest(true)
 
     try {

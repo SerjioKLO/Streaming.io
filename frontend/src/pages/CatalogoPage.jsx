@@ -9,6 +9,7 @@ import HeroBanner from '../components/catalogo/HeroBanner'
 import Button from '../components/ui/button'
 import { SearchInput } from '../components/ui/Input'
 import { useAuth } from '../context/AuthContext'
+import { esAptoInfantil } from '../lib/utils'
 
 const TIPO_TABS = [
   { value: '', label: 'Todos' },
@@ -25,7 +26,7 @@ export default function CatalogoPage() {
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [tipo, setTipo] = useState('')
   const [genero, setGenero] = useState('')
-  const [soloAptosInfantil, setSoloAptosInfantil] = useState(false)
+  const [soloAptosInfantil, setSoloAptosInfantil] = useState(true)
 
   const [generos, setGeneros] = useState([])
   const [fetchState, setFetchState] = useState({ key: '', items: [], error: '' })
@@ -106,14 +107,14 @@ export default function CatalogoPage() {
   const visibleItems = useMemo(() => {
     const items = fetchState.key === queryKey ? fetchState.items : []
     if (esInfantil && soloAptosInfantil) {
-      return items.filter((item) => !item.restringido)
+      return items.filter(esAptoInfantil)
     }
     return items
   }, [fetchState, queryKey, esInfantil, soloAptosInfantil])
 
   const heroItems = useMemo(() => {
     if (visibleItems.length === 0) return []
-    const aptos = visibleItems.filter((item) => !item.restringido)
+    const aptos = visibleItems.filter(esAptoInfantil)
     const pool = aptos.length > 0 ? aptos : visibleItems
     return pool.slice(0, 4)
   }, [visibleItems])
