@@ -1,0 +1,4 @@
+# Variables de entorno locales (contiene credenciales reales, no subir a Git)
+.env
+*.log
+guia_estudio/
